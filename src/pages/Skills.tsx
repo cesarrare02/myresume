@@ -1,18 +1,43 @@
 import Main from '../layouts/Main';
-import HeroBanner from '../components/HeroBanner';
-import ExpandableBanner from '../components/ExpandableHero';
 import HeroBannerDetails from '../components/HeroBannerDetails';
 import java_banner from '../assets/images/java_banner.png';
+import { fetchSkills } from '../api/services';
+import type { Skill, SkillDetail } from '../types/skils';
+import { useEffect, useState } from 'react';
+
 
 const Skill = () => {
+
+
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadSkills = async () => {
+      try {
+        const data = await fetchSkills();
+        setSkills(data);
+      } catch (error) {
+        console.error('Error al cargar habilidades:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadSkills();
+  }, []);
+
+
   return (
     <Main>
-      <HeroBannerDetails
-        title="Desarrollador Frontend"
-        description="Experience working with Java for more than 10+ implementing blablablablabla"
-        image={java_banner}
-        items={['React', 'TypeScript', 'CSS', 'Tailwind', 'Next.js']}
-      />
+      {skills.map((skill: Skill) => (
+        <HeroBannerDetails
+          title={skill.name}
+          description={skill.description}
+          image={java_banner}
+          items={skill.skillDetails.map((detail: SkillDetail) => detail.description)}
+          justify='center'
+        />
+      ))}
     </Main>
   );
 };

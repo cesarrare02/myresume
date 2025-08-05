@@ -1,11 +1,13 @@
-export interface Subskill {
+export interface SkillDetail {
+  skillDetailId: number;
   name: string;
-  years: number;
+  description: string;
 }
 
 export interface Skill {
-  id: string;
+  skillId: number;
   name: string;
-  years: number;
-  subskills: Subskill[];
+  description: string;
+  yearsOfExperience: number;
+  skillDetails: SkillDetail[];
 }
