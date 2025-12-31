@@ -17,6 +17,7 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
   const listRef = useRef<(HTMLLIElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -71,6 +72,17 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
   }, []);
 
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+    window.addEventListener("scroll", handleScroll);
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+
+
   const scrollToSection = (index: number) => {
     const section = sectionsRef.current[index]
     if (section) {
@@ -80,8 +92,8 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
 
   return (
     <>
-      <div className="fixed top-1/2 left-8 transform -translate-y-1/2 flex flex-col items-center z-50 mt-20">
-        <div className="w-1 h-[80vh] bg-white relative absolute">
+      {scrollY > 200 && (<div className="fixed top-1/4 left-8 transform -translate-y-1/2 flex flex-col items-center z-50 mt-20 animate-fade-in">
+        <div className="w-1 h-[40vh] bg-white relative">
           {steps.map((step, i) => {
             return (
               <>
@@ -94,9 +106,13 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
               </>)
           }
           )}
-          <div className={`w-1 h-[${activeIndex * 20.0}vh] bg-blue-500 absolute z-20 transition-all duration-300 absolute`} />
+          <div className={`line w-1 bg-blue-500 absolute z-20 transition-all duration-300 absolute`}
+            style={{
+              height: `${(activeIndex / (steps.length - 1)) * 100}%`
+            }}
+          />
         </div>
-      </div >
+      </div >)}
 
       {/* Secciones */}
       < div className="space-y-32" >
@@ -107,7 +123,7 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
               id={String(step.peId)}
               data-index={i}
               ref={(el) => (sectionsRef.current[i] = el)}
-              className="h-1/2 flex-cols items-center border-b ml-20 mt-10"
+              className="h-1/2 flex-cols items-center border-b ml-20 mt-[15%]"
             >
               <h2 className="text-4xl font-bold text-gray-600">{step.company.name}<span className="text-[15px] text-gray-400">{` (${step.startDate && formatDate(step.startDate)} - ${step.endDate && formatDate(step.endDate)})`}</span></h2>
               <h2 className="text-2xl text-gray-500  font-bold">{step.role}</h2>
@@ -125,7 +141,7 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
                     style={{
                       animationDelay: `${index * 0.5}s`,
                       animationFillMode: 'forwards',
-                      backgroundImage: 'radial-gradient(circle at top left, rgba(59, 130, 246, 0.2), transparent 70%)'
+                      backgroundImage: 'radial-gradient(circle at top left, rgba(59, 130, 246, 0.2), transparent 80%)'
                     }}
                   >
 
@@ -134,9 +150,6 @@ const Timeline: React.FC<TimelineProps> = ({ steps }) => {
                   </li>
                 ))}
               </ul>
-
-
-
             </section>
           ))
         }
